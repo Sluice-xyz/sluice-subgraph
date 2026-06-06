@@ -1,0 +1,28 @@
+type Account @entity {
+  id: ID!                 # wallet address
+  settled: BigInt!        # realized balance at lastSettled
+  netFlowRate: BigInt!    # wei per second, in minus out
+  lastSettled: BigInt!
+  outgoing: [Stream!]! @derivedFrom(field: "sender")
+  incoming: [Stream!]! @derivedFrom(field: "recipient")
+}
+
+type Stream @entity {
+  id: ID!                 # sender-recipient
+  sender: Account!
+  recipient: Account!
+  ratePerSecond: BigInt!
+  active: Boolean!
+  createdAt: BigInt!
+  closedAt: BigInt
+}
+
+type FlowEvent @entity(immutable: true) {
+  id: Bytes!
+  stream: Stream!
+  kind: String!           # created | deleted
+  ratePerSecond: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
